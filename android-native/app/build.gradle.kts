@@ -47,7 +47,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             // Signed with the debug key here; a release's APK is signed over
             // again with the repository's key in CI (mobile.yml).
             signingConfig = signingConfigs.getByName("debug")
