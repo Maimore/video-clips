@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "Вимкнено: клацання по лінійці за останнім кліпом ставить туди курсор відтворення, і кліп, доданий на курсорі, потрапляє туди ж. Увімкнено: курсор ніколи не виходить за межі вмісту.",
   "settings.originalSource": "Оригінальне джерело",
   "settings.packageOpened": "Concat {0} завантажено й відкрито в інсталяторі пакетів. Встановіть його там, а потім запустіть Concat знову.",
-  "settings.phoneLanguage": "Мова телефона",
   "settings.playhead": "Курсор відтворення",
   "settings.playheadStaysOnContent": "Тримати курсор у межах вмісту",
   "settings.playheadStepFiveFrames": "Кожні 5 кадрів",

@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "Deaktiv olduqda, xətkeşdə sonuncu klipdən sonra klik oxutma başlığını ora qoyur və oxutma başlığına qoyulan klip onunla gedir. Aktiv olduqda oxutma başlığı heç vaxt məzmundan kənara çıxmır.",
   "settings.originalSource": "Orijinal mənbə",
   "settings.packageOpened": "Concat {0} yüklənib və paket quraşdırıcısında açıqdır. Orada quraşdırın, sonra Concat-ı yenidən başladın.",
-  "settings.phoneLanguage": "Telefonun dili",
   "settings.playhead": "Oxutma başlığı",
   "settings.playheadStaysOnContent": "Oxutma başlığını məzmunun üzərində saxla",
   "settings.playheadStepFiveFrames": "Hər 5 kadr",

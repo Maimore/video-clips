@@ -21,6 +21,11 @@ import kotlinx.coroutines.SupervisorJob
 class ConcatApplication : Application() {
     override fun attachBaseContext(base: Context) = super.attachBaseContext(AppLanguage.wrap(base))
 
+    override fun onCreate() {
+        super.onCreate()
+        AppLanguage.apply(this)
+    }
+
     /** Work that belongs to the process, not to a screen: an export, a save on the way out. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 

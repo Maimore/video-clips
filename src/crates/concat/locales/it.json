@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "Off, a click on the ruler past the last clip lands the playhead there, and a clip placed at the playhead goes with it. On, the playhead never leaves the content.",
   "settings.originalSource": "Fonte originale",
   "settings.packageOpened": "Concat {0} è stato scaricato ed è aperto nel programma di installazione dei pacchetti. Installalo lì, poi riavvia Concat.",
-  "settings.phoneLanguage": "La lingua del telefono",
   "settings.playhead": "Playhead",
   "settings.playheadStaysOnContent": "Tieni la testina sul contenuto",
   "settings.playheadStepFiveFrames": "Ogni 5 fotogrammi",

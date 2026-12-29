@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "Off, a click on the ruler past the last clip lands the playhead there, and a clip placed at the playhead goes with it. On, the playhead never leaves the content.",
   "settings.originalSource": "Özgün kaynak",
   "settings.packageOpened": "Concat {0} indirildi ve paket yükleyicide açıldı. Orada yükleyin, sonra Concat'i yeniden başlatın.",
-  "settings.phoneLanguage": "Telefonun dili",
   "settings.playhead": "Playhead",
   "settings.playheadStaysOnContent": "Oynatma kafasını içerikte tut",
   "settings.playheadStepFiveFrames": "Her 5 kare",

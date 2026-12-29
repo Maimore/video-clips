@@ -566,6 +566,14 @@ class EditorViewModel(
         }
     }
 
+    /** Delete a lane and its clips; the UI offers this only while more than one lane exists. */
+    fun removeTrack(trackId: String) {
+        val view = _ui.value.view ?: return
+        if (view.tracks.size <= 1) return
+        _ui.update { it.copy(selected = null) }
+        change(t(R.string.timeline_deleteTrackTitle)) { apply(Commands.removeTrack(trackId)) }
+    }
+
     /** The selected clip's file made a template's slot, or back: the file a person's own replaces when the template is used. */
     fun toggleSlot() {
         val clip = selectedClip() ?: return

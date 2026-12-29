@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "बंद होने पर, आख़िरी क्लिप के बाद रूलर पर क्लिक करने से प्लेहेड वहीं पहुंच जाता है, और प्लेहेड पर रखी गई क्लिप भी वहीं जाती है। चालू होने पर, प्लेहेड कभी सामग्री से बाहर नहीं जाता।",
   "settings.originalSource": "मूल स्रोत",
   "settings.packageOpened": "Concat {0} डाउनलोड हो गया है और पैकेज इंस्टॉलर में खुला है। उसे वहां इंस्टॉल करें, फिर Concat दोबारा शुरू करें।",
-  "settings.phoneLanguage": "फ़ोन की भाषा",
   "settings.playhead": "प्लेहेड",
   "settings.playheadStaysOnContent": "प्लेहेड को सामग्री पर रखें",
   "settings.playheadStepFiveFrames": "हर 5 फ़्रेम",

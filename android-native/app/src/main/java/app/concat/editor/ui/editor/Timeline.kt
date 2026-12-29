@@ -101,9 +101,10 @@ private class LaneRow(val trackIndex: Int, val trackId: String, val top: Float, 
 
 /**
  * The lanes, top first, over the document's tracks, which are stored
- * bottom first. The main track is the lowest lane holding pictures (the
- * first when none does): 56dp and filmstripped; the lanes above it are
- * overlays at 32dp; an empty lane is a thin 20dp slot to drop into.
+ * bottom first. Only the main lane and lanes holding clips are shown;
+ * empty overlay lanes collapse and are removed via track management.
+ * The main lane is the lowest one holding pictures (the first when none
+ * does), filmstripped; audio and overlay lanes are shorter.
  */
 private class LaneLayout(val rows: List<LaneRow>, val gap: Float) {
     val top get() = rows.firstOrNull()?.top ?: 0f
@@ -542,9 +543,9 @@ fun Timeline(
 }
 
 private val RULER = Dimens.ruler
-private val SOUND_LANE = 40.dp
+private val SOUND_LANE = 36.dp
 private val HANDLE = 14.dp
-private val LANE_GAP = 6.dp
+private val LANE_GAP = 4.dp
 
 private enum class Outcome { Tap, Pan, LongPress }
 
@@ -553,24 +554,21 @@ private fun layoutLanes(view: ProjectView, height: Float, scrollY: Float?, densi
     with(density) {
         val mainIndex = mainTrackIndex(view)
         val gap = LANE_GAP.toPx()
-        val heights = view.tracks.indices.reversed().map { index ->
-            val track = view.tracks[index]
-            val used = view.clips.any { it.trackId == track.id }
-            val sound = view.clips.any { it.trackId == track.id && it.kind == ClipKind.Audio }
+        // Empty overlay lanes collapse: only the main lane and lanes holding clips are shown.
+        val heights = view.tracks.indices.reversed().filter { index ->
+            index == mainIndex || view.clips.any { it.trackId == view.tracks[index].id }
+        }.map { index ->
+            val sound = view.clips.any { it.trackId == view.tracks[index].id && it.kind == ClipKind.Audio }
             index to when {
                 index == mainIndex -> Dimens.mainTrack.toPx()
                 sound -> SOUND_LANE.toPx()
-                used -> Dimens.overlayLane.toPx()
-                else -> Dimens.emptyLane.toPx()
+                else -> Dimens.overlayLane.toPx()
             }
         }
         val total = heights.sumOf { it.second.toDouble() }.toFloat() + gap * max(0, heights.size - 1)
         val available = height - RULER.toPx() - 16.dp.toPx()
-        var y = RULER.toPx() + 10.dp.toPx()
-        if (total <= available) {
-            // Room for all: the block sits a little above the middle.
-            y += (available - total) * 0.3f
-        } else {
+        var y = RULER.toPx() + 8.dp.toPx()
+        if (total > available) {
             val probe = LaneLayout(rowsFrom(view, heights, y, gap, mainIndex), gap)
             y -= scrollY ?: autoScroll(probe, height, density)
         }

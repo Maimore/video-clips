@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "عند الإيقاف، تضع النقرة على المسطرة بعد آخر مقطع مؤشر التشغيل هناك، ويذهب معه المقطع الموضوع عند مؤشر التشغيل. عند التفعيل، لا يغادر مؤشر التشغيل المحتوى أبدًا.",
   "settings.originalSource": "المصدر الأصلي",
   "settings.packageOpened": "تم تنزيل Concat {0} وهو مفتوح في مثبّت الحزم. ثبّته هناك، ثم شغّل Concat مجددًا.",
-  "settings.phoneLanguage": "لغة الهاتف",
   "settings.playhead": "مؤشر التشغيل",
   "settings.playheadStaysOnContent": "إبقاء رأس التشغيل على المحتوى",
   "settings.playheadStepFiveFrames": "كل 5 إطارات",

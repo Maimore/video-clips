@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "Uit: een klik op de liniaal voorbij de laatste clip zet de afspeelkop daar neer, en een clip die bij de afspeelkop wordt geplaatst gaat mee. Aan: de afspeelkop verlaat nooit de inhoud.",
   "settings.originalSource": "Oorspronkelijke bron",
   "settings.packageOpened": "Concat {0} is gedownload en geopend in het pakketinstallatieprogramma. Installeer het daar en start Concat opnieuw.",
-  "settings.phoneLanguage": "De taal van de telefoon",
   "settings.playhead": "Afspeelkop",
   "settings.playheadStaysOnContent": "Afspeelkop op de inhoud houden",
   "settings.playheadStepFiveFrames": "Elke 5 frames",

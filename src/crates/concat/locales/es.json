@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "Desactivado, un clic en la regla más allá del último clip lleva el cabezal allí, y un clip colocado en el cabezal va con él. Activado, el cabezal nunca sale del contenido.",
   "settings.originalSource": "Fuente original",
   "settings.packageOpened": "Concat {0} se ha descargado y está abierto en el instalador de paquetes. Instálalo ahí y vuelve a abrir Concat.",
-  "settings.phoneLanguage": "El idioma del teléfono",
   "settings.playhead": "Cabezal",
   "settings.playheadStaysOnContent": "Mantener el cabezal en el contenido",
   "settings.playheadStepFiveFrames": "Cada 5 fotogramas",

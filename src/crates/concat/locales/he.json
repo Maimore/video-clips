@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "כשכבוי, לחיצה על הסרגל אחרי הקליפ האחרון מעבירה לשם את סמן ההפעלה, וקליפ שמונח בסמן ההפעלה הולך איתו. כשמופעל, סמן ההפעלה לעולם לא יוצא מהתוכן.",
   "settings.originalSource": "המקור המקורי",
   "settings.packageOpened": "Concat {0} הורד ופתוח במתקין החבילות. יש להתקין אותו שם, ואז להפעיל שוב את Concat.",
-  "settings.phoneLanguage": "שפת הטלפון",
   "settings.playhead": "סמן הפעלה",
   "settings.playheadStaysOnContent": "השארת סמן הניגון על התוכן",
   "settings.playheadStepFiveFrames": "כל 5 פריימים",

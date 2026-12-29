@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "آف ہونے پر، آخری کلپ سے آگے رولر پر کلک پلے ہیڈ کو وہیں لے جاتا ہے، اور پلے ہیڈ پر رکھا کلپ بھی وہیں جاتا ہے۔ آن ہونے پر، پلے ہیڈ کبھی مواد سے باہر نہیں جاتا۔",
   "settings.originalSource": "اصل ماخذ",
   "settings.packageOpened": "Concat {0} ڈاؤن لوڈ ہو کر پیکج انسٹالر میں کھلا ہے۔ اسے وہاں انسٹال کریں، پھر Concat دوبارہ شروع کریں۔",
-  "settings.phoneLanguage": "فون کی زبان",
   "settings.playhead": "پلے ہیڈ",
   "settings.playheadStaysOnContent": "پلے ہیڈ کو مواد پر رکھیں",
   "settings.playheadStepFiveFrames": "ہر 5 فریم",

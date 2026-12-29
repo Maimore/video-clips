@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "Desativado, um clique na régua depois do último clipe leva o cabeçote até lá, e um clipe colocado no cabeçote vai junto. Ativado, o cabeçote nunca sai do conteúdo.",
   "settings.originalSource": "Fonte original",
   "settings.packageOpened": "O Concat {0} foi baixado e está aberto no instalador de pacotes. Instale-o lá e abra o Concat de novo.",
-  "settings.phoneLanguage": "O idioma do celular",
   "settings.playhead": "Cabeçote",
   "settings.playheadStaysOnContent": "Manter o cursor de reprodução no conteúdo",
   "settings.playheadStepFiveFrames": "A cada 5 quadros",

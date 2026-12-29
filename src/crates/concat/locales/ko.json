@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "Off, a click on the ruler past the last clip lands the playhead there, and a clip placed at the playhead goes with it. On, the playhead never leaves the content.",
   "settings.originalSource": "원본 출처",
   "settings.packageOpened": "Concat {0}을(를) 다운로드하여 패키지 설치 프로그램에서 열었습니다. 거기서 설치한 뒤 Concat을 다시 시작하세요.",
-  "settings.phoneLanguage": "휴대폰 언어",
   "settings.playhead": "Playhead",
   "settings.playheadStaysOnContent": "재생 헤드를 콘텐츠 안에 유지",
   "settings.playheadStepFiveFrames": "5프레임마다",

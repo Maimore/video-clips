@@ -174,6 +174,7 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
     var renaming by remember { mutableStateOf(false) }
     var fullscreen by remember { mutableStateOf(false) }
     var inlineEdit by remember { mutableStateOf<String?>(null) }
+    var tracksDialog by remember { mutableStateOf(false) }
 
     // Pause when the app is covered; save when it is no longer seen.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -375,6 +376,19 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
                                 },
                                 cover = coverImage,
                             )
+                            Box(
+                                Modifier.align(Alignment.TopStart).padding(start = 6.dp, top = 3.dp)
+                                    .size(30.dp).clip(CircleShape).background(ConcatColors.raised.copy(alpha = 0.95f))
+                                    .clickable { tracksDialog = true },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                ConcatIcon(
+                                    ConcatIcons.Dopesheet,
+                                    tint = ConcatColors.fg,
+                                    size = 17.dp,
+                                    label = stringResource(R.string.configPane_tracks),
+                                )
+                            }
                         }
                         Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(1.dp).background(ConcatColors.line))
                     }
@@ -490,6 +504,9 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
             model.rename(it)
             renaming = false
         }
+    }
+    if (tracksDialog && view != null) {
+        TracksDialog(view = view, onDismiss = { tracksDialog = false }, onDelete = model::removeTrack)
     }
 }
 

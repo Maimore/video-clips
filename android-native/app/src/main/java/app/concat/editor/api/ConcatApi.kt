@@ -386,6 +386,9 @@ object Commands {
     /** A new lane, on top of the others unless [bottom]. */
     fun addTrack(bottom: Boolean) = op("addTrack").put("bottom", bottom)
 
+    /** A lane and every clip on it; the engine keeps the last lane. */
+    fun removeTrack(laneId: String) = op("removeTrack").put("lane", laneId)
+
     /** A file made a template's slot, or back. */
     fun setMediaPlaceholder(mediaId: String, placeholder: Boolean) =
         op("setMediaPlaceholder").put("mediaId", mediaId).put("placeholder", placeholder)

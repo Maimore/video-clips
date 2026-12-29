@@ -142,8 +142,8 @@ object Dimens {
     val topBar = 48.dp
     val transport = 44.dp
     val toolbar = 72.dp
-    val mainTrack = 56.dp
-    val overlayLane = 32.dp
+    val mainTrack = 52.dp
+    val overlayLane = 28.dp
     val emptyLane = 20.dp
     val ruler = 28.dp
     const val PREVIEW_SHARE = 0.42f

@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "Wyłączone: kliknięcie linijki za ostatnim klipem ustawia tam głowicę odtwarzania, a klip umieszczony na głowicy trafia tam razem z nią. Włączone: głowica nigdy nie wychodzi poza zawartość.",
   "settings.originalSource": "Oryginalne źródło",
   "settings.packageOpened": "Concat {0} został pobrany i otwarty w instalatorze pakietów. Zainstaluj go tam, a potem uruchom Concat ponownie.",
-  "settings.phoneLanguage": "Język telefonu",
   "settings.playhead": "Głowica odtwarzania",
   "settings.playheadStaysOnContent": "Utrzymuj głowicę na treści",
   "settings.playheadStepFiveFrames": "Co 5 klatek",

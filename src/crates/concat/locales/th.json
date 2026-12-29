@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "เมื่อปิด การคลิกบนไม้บรรทัดเลยคลิปสุดท้ายจะย้ายหัวเล่นไปตรงนั้น และคลิปที่วางที่หัวเล่นก็จะไปตรงนั้นด้วย เมื่อเปิด หัวเล่นจะไม่ออกนอกเนื้อหา",
   "settings.originalSource": "แหล่งต้นฉบับ",
   "settings.packageOpened": "ดาวน์โหลด Concat {0} แล้วและเปิดอยู่ในตัวติดตั้งแพ็กเกจ ติดตั้งที่นั่น แล้วเปิด Concat อีกครั้ง",
-  "settings.phoneLanguage": "ภาษาของโทรศัพท์",
   "settings.playhead": "หัวเล่น",
   "settings.playheadStaysOnContent": "ให้หัวเล่นอยู่บนเนื้อหา",
   "settings.playheadStepFiveFrames": "ทุก 5 เฟรม",

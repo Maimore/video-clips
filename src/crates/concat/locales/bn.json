@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "বন্ধ থাকলে, শেষ ক্লিপের পরে রুলারে ক্লিক করলে প্লেহেড সেখানে গিয়ে বসে, আর প্লেহেডে রাখা ক্লিপও সঙ্গে যায়। চালু থাকলে প্লেহেড কখনো কনটেন্টের বাইরে যায় না।",
   "settings.originalSource": "মূল সোর্স",
   "settings.packageOpened": "Concat {0} ডাউনলোড হয়ে প্যাকেজ ইনস্টলারে খোলা আছে। সেখানে ইনস্টল করুন, তারপর Concat আবার চালু করুন।",
-  "settings.phoneLanguage": "ফোনের ভাষা",
   "settings.playhead": "প্লেহেড",
   "settings.playheadStaysOnContent": "প্লেহেড কনটেন্টের মধ্যে রাখুন",
   "settings.playheadStepFiveFrames": "প্রতি ৫ ফ্রেমে",

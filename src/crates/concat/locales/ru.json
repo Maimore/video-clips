@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "Выкл: щелчок по линейке за последним клипом ставит курсор туда, и клип, поставленный по курсору, ляжет там же. Вкл: курсор никогда не выходит за содержимое.",
   "settings.originalSource": "Исходный источник",
   "settings.packageOpened": "Concat {0} загружен и открыт в установщике пакетов. Установите его там, а затем снова запустите Concat.",
-  "settings.phoneLanguage": "Язык телефона",
   "settings.playhead": "Курсор",
   "settings.playheadStaysOnContent": "Не выводить указатель за пределы содержимого",
   "settings.playheadStepFiveFrames": "Каждые 5 кадров",

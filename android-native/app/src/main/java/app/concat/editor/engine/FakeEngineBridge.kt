@@ -720,6 +720,18 @@ class FakeEngineBridge(context: Context) : EngineBridge {
                 }
             }
             "addTrack" -> addTrack(session, top = !command.optBoolean("bottom"))
+            "removeTrack" -> {
+                val laneId = command.getString("lane")
+                val list = session.tracks.objectsList().toMutableList()
+                if (list.size <= 1) throw Refusal("refused", "a sequence keeps one track")
+                if (list.any { it.optString("id") == laneId }) {
+                    list.removeAll { it.optString("id") == laneId }
+                    session.timeline.put("tracks", JSONArray().apply { list.forEach { put(it) } })
+                    val kept = session.clips.objectsList().filterNot { it.optString("trackId") == laneId }
+                    session.timeline.put("clips", JSONArray().apply { kept.forEach { put(it) } })
+                }
+                null
+            }
             "addTransitionClip" -> {
                 val start = max(0.0, command.getDouble("start"))
                 val length = command.optDouble("duration", 1.0).takeIf { !it.isNaN() } ?: 1.0

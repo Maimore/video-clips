@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "Isključeno: klik na ravnalo iza zadnjeg klipa spušta playhead tamo, a klip postavljen na playhead ide s njim. Uključeno: playhead nikad ne napušta sadržaj.",
   "settings.originalSource": "Izvorni izvor",
   "settings.packageOpened": "Concat {0} je preuzet i otvoren u instalacijskom programu za pakete. Instalirajte ga ondje, a zatim ponovno pokrenite Concat.",
-  "settings.phoneLanguage": "Jezik telefona",
   "settings.playhead": "Playhead",
   "settings.playheadStaysOnContent": "Zadrži glavu reprodukcije na sadržaju",
   "settings.playheadStepFiveFrames": "Svakih 5 kadrova",

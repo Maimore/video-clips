@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "Jika nonaktif, klik pada penggaris setelah klip terakhir akan memindahkan penanda putar ke sana, dan klip yang ditaruh di penanda putar ikut ke sana. Jika aktif, penanda putar tidak pernah keluar dari konten.",
   "settings.originalSource": "Sumber asli",
   "settings.packageOpened": "Concat {0} sudah diunduh dan terbuka di penginstal paket. Instal di sana, lalu jalankan Concat lagi.",
-  "settings.phoneLanguage": "Bahasa ponsel",
   "settings.playhead": "Penanda putar",
   "settings.playheadStaysOnContent": "Jaga playhead tetap di konten",
   "settings.playheadStepFiveFrames": "Setiap 5 bingkai",

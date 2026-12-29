@@ -790,7 +790,6 @@
   "settings.offClickRulerPast": "Kikapcsolva a vonalzón az utolsó klip utáni kattintás oda teszi a lejátszófejet, és a lejátszófejhez helyezett klip is oda kerül. Bekapcsolva a lejátszófej sosem hagyja el a tartalmat.",
   "settings.originalSource": "Eredeti forrás",
   "settings.packageOpened": "A Concat {0} letöltődött, és meg van nyitva a csomagtelepítőben. Telepítsd ott, majd indítsd újra a Concatot.",
-  "settings.phoneLanguage": "A telefon nyelve",
   "settings.playhead": "Lejátszófej",
   "settings.playheadStaysOnContent": "A lejátszófej maradjon a tartalmon",
   "settings.playheadStepFiveFrames": "5 képkockánként",
