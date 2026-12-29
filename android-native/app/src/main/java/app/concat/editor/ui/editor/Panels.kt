@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -330,6 +331,70 @@ private fun LinkStrength(
             },
         )
     }
+}
+
+private const val ADJUST_PACKAGE = "concat.adjust"
+
+/** The manual colour panel: the built-in adjust package's numeric knobs, attached on first open. */
+@Composable
+fun AdjustPanel(clip: Clip?, catalogue: CatalogueViewModel, editor: EditorViewModel, onClose: () -> Unit) {
+    val state by catalogue.ui.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { catalogue.load() }
+    val pkg = state.packages.firstOrNull { it.id == ADJUST_PACKAGE }
+    LaunchedEffect(clip?.id, pkg?.id) {
+        if (clip != null && pkg != null && clip.videoEffects.none { it.id == ADJUST_PACKAGE }) {
+            editor.applyPackage(pkg.kind, pkg.id, pkg.name)
+        }
+    }
+    val index = clip?.videoEffects?.indexOfFirst { it.id == ADJUST_PACKAGE } ?: -1
+    val link = clip?.videoEffects?.getOrNull(index)
+    ToolPanel(
+        stringResource(R.string.common_tone),
+        onClose = onClose,
+        onConfirm = onClose,
+        actions = {
+            GhostButton(
+                stringResource(R.string.phoneCommon_reset),
+                onClick = {
+                    if (clip != null && pkg != null && link != null) {
+                        sendAdjust(editor, clip.id, index, link, pkg.params.associate { it.key to it.default })
+                    }
+                },
+                height = 32.dp,
+                modifier = Modifier.padding(end = Spacing.sm),
+            )
+        },
+    ) {
+        when {
+            clip == null -> PanelLabel(stringResource(R.string.phoneCatalogue_selectToApply), Modifier.padding(horizontal = Spacing.lg))
+            pkg == null || link == null -> PanelLabel(stringResource(R.string.phoneCommon_loading), Modifier.padding(horizontal = Spacing.lg))
+            else -> {
+                val values = remember(clip.id, index, link.id) {
+                    mutableStateMapOf<String, Double>().apply { putAll(link.params) }
+                }
+                for (param in pkg.params.filter { it.sliderable }) {
+                    ParamControl(param, values[param.key] ?: param.default) { value ->
+                        values[param.key] = value
+                        sendAdjust(editor, clip.id, index, link, values)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun sendAdjust(
+    editor: EditorViewModel,
+    clipId: String,
+    index: Int,
+    link: AppliedEffect,
+    values: Map<String, Double>,
+) {
+    val out = JSONObject(link.raw.toString())
+    val params = JSONObject()
+    values.forEach { (key, value) -> params.put(key, value) }
+    out.put("params", params)
+    editor.setLink(clipId, "videoEffects", index, out)
 }
 
 /** A flat tile until the engine draws each package on the clip's own frame (#914). */

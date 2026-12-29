@@ -30,6 +30,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -115,7 +116,7 @@ import kotlinx.coroutines.delay
 private enum class Menu { Root, Audio, Text }
 
 /** A tool's options, open above the toolbar. */
-private enum class Panel { Speed, Volume, Opacity, Fade, Crop, Mask, Animation, TextNew, TextEdit, Effects, Filters, Transitions, Aspect, Background, Captions, Speech, Voiceover, Stickers, Cover }
+private enum class Panel { Speed, Volume, Opacity, Fade, Crop, Mask, Animation, TextNew, TextEdit, Effects, Filters, Transitions, Aspect, Background, Captions, Speech, Voiceover, Stickers, Cover, Adjust }
 
 /** The panels that belong to the selected clip, closed when it is let go. */
 private val CLIP_PANELS = setOf(Panel.Speed, Panel.Volume, Panel.Opacity, Panel.Fade, Panel.Crop, Panel.Mask, Panel.Animation, Panel.TextEdit, Panel.Effects, Panel.Filters)
@@ -251,6 +252,28 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
     Box(Modifier.fillMaxSize().background(ConcatColors.page).safeDrawingPadding()) {
         val imeVisible = WindowInsets.isImeVisible
         val shape = editorShape()
+        val showQuickEdit = shape == EditorShape.Stacked && selected != null &&
+            selected.kind != ClipKind.Transition && panel == null
+        val quickEdit: @Composable (() -> Unit)? = if (showQuickEdit) {
+            {
+                QuickEditBar(
+                    onSplit = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        model.split()
+                    },
+                    onDelete = model::delete,
+                    onTrimHead = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        model.trimToPlayhead(true)
+                    },
+                    onTrimTail = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        model.trimToPlayhead(false)
+                    },
+                    onDuplicate = model::duplicate,
+                )
+            }
+        } else null
         EditorFrame(
             shape = shape,
             fullscreen = fullscreen,
@@ -438,6 +461,7 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
                                     onReset = model::resetCover,
                                     onClose = close,
                                 )
+                                Panel.Adjust -> AdjustPanel(selected, catalogue, model, close)
                                 Panel.Stickers -> StickersPanel(ui.stickers, { card -> model.addSticker(card, stickerName(application, card)) }, close)
                                 Panel.Captions -> CaptionsSheet(captions, model, preferClip = selected?.id, onDismiss = close)
                                 Panel.Speech -> SpeechSheet(speech, model, onDismiss = close)
@@ -492,6 +516,7 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
                     )
                     Toolbar(tools, key = "${selected?.kind}-${selected != null}-$menu")
             },
+            quickBar = quickEdit,
         )
     }
 
@@ -551,8 +576,15 @@ private fun EditorFrame(
     timeline: @Composable () -> Unit,
     panel: @Composable () -> Unit,
     tools: @Composable () -> Unit,
+    quickBar: @Composable (() -> Unit)? = null,
 ) {
-    Layout(contents = listOf(top, preview, transport, timeline, panel, tools), modifier = Modifier.fillMaxSize()) { parts, room ->
+    val toolsPart: @Composable () -> Unit = {
+        Column(Modifier.fillMaxSize()) {
+            quickBar?.invoke()
+            tools()
+        }
+    }
+    Layout(contents = listOf(top, preview, transport, timeline, panel, toolsPart), modifier = Modifier.fillMaxSize()) { parts, room ->
         val width = room.maxWidth
         val height = room.maxHeight
         // On its side a phone has no height to spare for the bar once the
@@ -575,16 +607,18 @@ private fun EditorFrame(
             }
             else -> {
                 val desk = shape == EditorShape.Desk
+                // The quick-edit row sits between the lanes and the toolbar.
+                val quickH = if (!desk && quickBar != null) Dimens.quickBar.roundToPx() else 0
+                val bottom = (height - toolbar - quickH).coerceAtLeast(bar + controls)
                 // Phones hug the lanes and the preview takes the rest; a panel
                 // keeps the taller work area its sliders need.
                 val compact = !desk && !panelOpen
                 val workTop = if (compact) {
-                    val bottom = (height - toolbar).coerceAtLeast(bar + controls)
                     (bottom - Dimens.timelineCompact.roundToPx()).coerceAtLeast(bar + controls)
                 } else {
                     bar + (height * (if (desk) Dimens.DESK_PREVIEW_SHARE else Dimens.PREVIEW_SHARE)).toInt() + controls
                 }
-                val foot = (height - toolbar).coerceAtLeast(workTop)
+                val foot = bottom.coerceAtLeast(workTop)
                 val under = workTop - controls
                 val work = IntRect(0, workTop, width, foot)
                 val side = if (desk && panelOpen) width - Dimens.sidePanel.roundToPx() else width
@@ -719,6 +753,37 @@ private fun Transport(
 }
 
 @Composable
+private fun QuickEditBar(
+    onSplit: () -> Unit,
+    onDelete: () -> Unit,
+    onTrimHead: () -> Unit,
+    onTrimTail: () -> Unit,
+    onDuplicate: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().height(Dimens.quickBar).background(ConcatColors.launchPanel),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        QuickAction(ConcatIcons.Copy, stringResource(R.string.studio_duplicate), onDuplicate)
+        QuickAction(ConcatIcons.DeleteLeft, stringResource(R.string.phoneEditor_trimHead), onTrimHead)
+        QuickAction(ConcatIcons.Split, stringResource(R.string.phoneEditor_split), onSplit)
+        QuickAction(ConcatIcons.DeleteRight, stringResource(R.string.phoneEditor_trimTail), onTrimTail)
+        QuickAction(ConcatIcons.Trash, stringResource(R.string.common_delete), onDelete)
+    }
+}
+
+@Composable
+private fun QuickAction(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        ConcatIcon(icon, size = 23.dp, label = label)
+    }
+}
+
+@Composable
 private fun Toolbar(tools: List<Tool>, key: String) {
     Box(Modifier.fillMaxWidth().height(Dimens.toolbar).background(ConcatColors.launchPanel)) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(ConcatColors.line))
@@ -778,10 +843,14 @@ private fun toolsFor(selected: Clip?, menu: Menu, mainTrackId: String?, panel: P
     if (selected == null) {
         return when (menu) {
             Menu.Root -> listOf(
-                Tool(ConcatIcons.Razor, stringResource(R.string.titleBar_edit), onClick = a.selectMain),
+                Tool(ConcatIcons.Razor, stringResource(R.string.common_clip), onClick = a.selectMain),
                 Tool(ConcatIcons.Music, stringResource(R.string.common_audio)) { a.setMenu(Menu.Audio) },
                 Tool(ConcatIcons.TextMark, stringResource(R.string.common_text)) { a.setMenu(Menu.Text) },
-                Tool(ConcatIcons.Sticker, stringResource(R.string.mediaPane_stickers), active = panel == Panel.Stickers, onClick = open(Panel.Stickers)),
+                Tool(ConcatIcons.Sliders, stringResource(R.string.common_tone), active = panel == Panel.Adjust) {
+                    a.selectMain()
+                    a.openPanel(Panel.Adjust)
+                },
+                Tool(ConcatIcons.Fit, stringResource(R.string.phoneEditor_aspect), active = panel == Panel.Aspect, onClick = open(Panel.Aspect)),
                 Tool(ConcatIcons.Image, stringResource(R.string.phoneEditor_overlay), onClick = a.addOverlay),
                 Tool(ConcatIcons.Sparkle, stringResource(R.string.common_effects), active = panel == Panel.Effects) {
                     a.selectMain()
@@ -791,14 +860,9 @@ private fun toolsFor(selected: Clip?, menu: Menu, mainTrackId: String?, panel: P
                     a.selectMain()
                     a.openPanel(Panel.Filters)
                 },
-                Tool(ConcatIcons.Rows, stringResource(R.string.captions_captions), active = panel == Panel.Captions, onClick = open(Panel.Captions)),
-                Tool(ConcatIcons.Transition, stringResource(R.string.mediaPane_transitions), active = panel == Panel.Transitions, onClick = open(Panel.Transitions)),
-                Tool(ConcatIcons.Fit, stringResource(R.string.phoneEditor_aspect), active = panel == Panel.Aspect, onClick = open(Panel.Aspect)),
+                Tool(ConcatIcons.Sticker, stringResource(R.string.mediaPane_stickers), active = panel == Panel.Stickers, onClick = open(Panel.Stickers)),
                 Tool(ConcatIcons.Slot, stringResource(R.string.clipInspector_background), active = panel == Panel.Background, onClick = open(Panel.Background)),
-                Tool(ConcatIcons.Sliders, stringResource(R.string.common_adjust)) {
-                    a.selectMain()
-                    a.catalogue(Shelf.Effects, true)
-                },
+                Tool(ConcatIcons.Transition, stringResource(R.string.mediaPane_transitions), active = panel == Panel.Transitions, onClick = open(Panel.Transitions)),
                 Tool(ConcatIcons.Import, stringResource(R.string.common_media), onClick = a.addMedia),
             )
             Menu.Audio -> listOf(
@@ -835,18 +899,18 @@ private fun toolsFor(selected: Clip?, menu: Menu, mainTrackId: String?, panel: P
         add(Tool(ConcatIcons.Split, stringResource(R.string.phoneEditor_split), onClick = a.split))
         add(Tool(ConcatIcons.DeleteLeft, stringResource(R.string.phoneEditor_trimHead), onClick = a.trimHead))
         add(Tool(ConcatIcons.DeleteRight, stringResource(R.string.phoneEditor_trimTail), onClick = a.trimTail))
+        if (picture) add(Tool(ConcatIcons.Frame, stringResource(R.string.clipInspector_crop), active = panel == Panel.Crop, onClick = open(Panel.Crop)))
+        if (picture) add(Tool(ConcatIcons.FlipH, stringResource(R.string.motion_flip), active = selected.flipH, onClick = m::flip))
+        if (picture) add(Tool(ConcatIcons.Sliders, stringResource(R.string.common_tone), active = panel == Panel.Adjust, onClick = open(Panel.Adjust)))
+        if (selected.kind != ClipKind.Audio) add(Tool(ConcatIcons.Filter, stringResource(R.string.mediaPane_filters), active = panel == Panel.Filters, onClick = open(Panel.Filters)))
+        add(Tool(ConcatIcons.Sparkle, stringResource(R.string.common_effects), active = panel == Panel.Effects, onClick = open(Panel.Effects)))
+        if (picture && selected.trackId == mainTrackId) add(Tool(ConcatIcons.Transition, stringResource(R.string.clipInspector_transition), active = panel == Panel.Transitions, onClick = open(Panel.Transitions)))
         if (selected.kind != ClipKind.Text) add(Tool(ConcatIcons.SpeedConstant, stringResource(R.string.common_speed), active = panel == Panel.Speed, onClick = open(Panel.Speed)))
         if (sound) add(Tool(ConcatIcons.Volume, stringResource(R.string.phoneCommon_volume), active = panel == Panel.Volume, onClick = open(Panel.Volume)))
         if (sound) add(Tool(ConcatIcons.Curves, stringResource(R.string.motion_fade), active = panel == Panel.Fade, onClick = open(Panel.Fade)))
-        add(Tool(ConcatIcons.Trash, stringResource(R.string.common_delete), onClick = m::delete))
-        add(Tool(ConcatIcons.Copy, stringResource(R.string.studio_duplicate), onClick = m::duplicate))
-        add(Tool(ConcatIcons.Sparkle, stringResource(R.string.common_effects), active = panel == Panel.Effects, onClick = open(Panel.Effects)))
-        if (selected.kind != ClipKind.Audio) add(Tool(ConcatIcons.Filter, stringResource(R.string.mediaPane_filters), active = panel == Panel.Filters, onClick = open(Panel.Filters)))
-        add(Tool(ConcatIcons.Sliders, stringResource(R.string.common_adjust)) { a.catalogue(Shelf.Effects, true) })
-        if (selected.kind != ClipKind.Audio) add(Tool(ConcatIcons.Eye, stringResource(R.string.common_opacity), active = panel == Panel.Opacity, onClick = open(Panel.Opacity)))
-        if (picture) add(Tool(ConcatIcons.FlipH, stringResource(R.string.motion_flip), active = selected.flipH, onClick = m::flip))
+        if (selected.kind == ClipKind.Video) add(Tool(if (selected.muted) ConcatIcons.VolumeOff else ConcatIcons.Volume, stringResource(if (selected.muted) R.string.phoneEditor_unmute else R.string.studio_mute), onClick = m::toggleMute))
         if (selected.placeable) add(Tool(ConcatIcons.Wand, stringResource(R.string.phoneClipLook_animation), active = panel == Panel.Animation, onClick = open(Panel.Animation)))
-        if (picture) add(Tool(ConcatIcons.Frame, stringResource(R.string.clipInspector_crop), active = panel == Panel.Crop, onClick = open(Panel.Crop)))
+        if (selected.kind != ClipKind.Audio) add(Tool(ConcatIcons.Eye, stringResource(R.string.common_opacity), active = panel == Panel.Opacity, onClick = open(Panel.Opacity)))
         if (picture) add(Tool(ConcatIcons.MaskCircle, stringResource(R.string.mask_title), active = panel == Panel.Mask, onClick = open(Panel.Mask)))
         if (picture) add(Tool(ConcatIcons.Pause, stringResource(R.string.timelinePane_freeze), onClick = m::freeze))
         if (selected.kind == ClipKind.Video || selected.kind == ClipKind.Audio) {
@@ -863,10 +927,10 @@ private fun toolsFor(selected: Clip?, menu: Menu, mainTrackId: String?, panel: P
             val slot = a.view?.media?.firstOrNull { it.id == selected.mediaId }?.placeholder == true
             add(Tool(ConcatIcons.Slot, stringResource(R.string.phoneTemplates_slot), active = slot, onClick = m::toggleSlot))
         }
-        if (selected.kind == ClipKind.Video) add(Tool(if (selected.muted) ConcatIcons.VolumeOff else ConcatIcons.Volume, stringResource(if (selected.muted) R.string.phoneEditor_unmute else R.string.studio_mute), onClick = m::toggleMute))
-        if (selected.placeable) add(Tool(ConcatIcons.Reset, stringResource(R.string.phoneCommon_reset), enabled = moved, onClick = m::resetTransform))
         if (selected.kind.hasSound) add(Tool(ConcatIcons.Rows, stringResource(R.string.captions_captions), active = panel == Panel.Captions, onClick = open(Panel.Captions)))
-        if (picture && selected.trackId == mainTrackId) add(Tool(ConcatIcons.Transition, stringResource(R.string.clipInspector_transition), active = panel == Panel.Transitions, onClick = open(Panel.Transitions)))
+        add(Tool(ConcatIcons.Copy, stringResource(R.string.studio_duplicate), onClick = m::duplicate))
+        add(Tool(ConcatIcons.Trash, stringResource(R.string.common_delete), onClick = m::delete))
+        if (selected.placeable) add(Tool(ConcatIcons.Reset, stringResource(R.string.phoneCommon_reset), enabled = moved, onClick = m::resetTransform))
     }
 }
 

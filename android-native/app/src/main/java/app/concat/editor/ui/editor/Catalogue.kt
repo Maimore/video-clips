@@ -289,7 +289,7 @@ private fun LinkCard(clip: Clip, field: String, index: Int, link: AppliedEffect,
 
 /** One knob: a slider for a number, a switch for a flag, chips for a choice. */
 @Composable
-private fun ParamControl(param: ParamInfo, value: Double, onChange: (Double) -> Unit) {
+internal fun ParamControl(param: ParamInfo, value: Double, onChange: (Double) -> Unit) {
     when (param.type) {
         "bool" -> Row(verticalAlignment = Alignment.CenterVertically) {
             Text(PackageZh.paramLabel(param.label), color = Palette.text, fontSize = 13.sp, modifier = Modifier.weight(1f))

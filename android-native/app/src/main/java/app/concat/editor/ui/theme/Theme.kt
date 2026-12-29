@@ -147,6 +147,7 @@ object Dimens {
     val emptyLane = 20.dp
     val ruler = 28.dp
     val timelineCompact = 150.dp
+    val quickBar = 50.dp
     const val PREVIEW_SHARE = 0.42f
 
     // On its side: from this wide, and a tablet rather than a phone from this tall.
