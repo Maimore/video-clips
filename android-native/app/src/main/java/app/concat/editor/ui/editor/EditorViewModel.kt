@@ -8,6 +8,7 @@ import androidx.annotation.StringRes
 import app.concat.editor.R
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.SystemClock
 import android.provider.OpenableColumns
@@ -29,6 +30,7 @@ import app.concat.editor.engine.PreviewBridge
 import app.concat.editor.export.ExportChoice
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -90,6 +92,7 @@ class EditorViewModel(
     private var pending: Triple<Surface, Int, Int>? = null
     private val edits = Mutex()
     private val seeks = Channel<Double>(Channel.CONFLATED)
+    private val sourceSizeCache = ConcurrentHashMap<String, Pair<Int, Int>>()
     @Volatile private var scrubbedAt = 0L
     private var closed = false
     /**
@@ -624,11 +627,111 @@ class EditorViewModel(
         }
     }
 
-    /** The frame's shape: `project.setVideo`, the rate kept. */
+    /** The frame's shape: `project.setVideo`, the rate kept, then pictures cover it. */
     fun setAspect(width: Int, height: Int) {
         val view = _ui.value.view ?: return
         if (view.width == width && view.height == height) return
-        change(t(R.string.phoneEditor_aspect)) { api.setVideo(path, width, height, view.rateNum, view.rateDen) }
+        change(t(R.string.phoneEditor_aspect)) {
+            val after = api.setVideo(path, width, height, view.rateNum, view.rateDen) ?: view
+            coverFor(after, width, height) ?: after
+        }
+    }
+
+    /** The frame follows the first picture's real shape, probed with rotation applied. */
+    fun setOriginalAspect() {
+        val view = _ui.value.view ?: return
+        change(t(R.string.phoneEditor_aspect)) {
+            val first = view.clips.firstOrNull { it.kind == ClipKind.Video || it.kind == ClipKind.Image }
+            val frame = first?.let { sourceSize(view, it.mediaId) }?.let { normalizeFrame(it.first, it.second) }
+            if (frame == null) {
+                say(t(R.string.phonePanels_originalUnavailable))
+                return@change null
+            }
+            if (view.width == frame.first && view.height == frame.second) return@change view
+            val after = api.setVideo(path, frame.first, frame.second, view.rateNum, view.rateDen) ?: view
+            coverFor(after, frame.first, frame.second) ?: after
+        }
+    }
+
+    /**
+     * Scale video/image clips to cover the frame (centre crop), so a mismatched
+     * aspect leaves no black bars. Keyframed clips keep their own animation.
+     * Returns the new view, or null when nothing needed a change.
+     */
+    private suspend fun coverFor(
+        view: ProjectView,
+        frameW: Int = view.width,
+        frameH: Int = view.height,
+        onlyMediaIds: Set<String>? = null,
+    ): ProjectView? {
+        val targets = view.clips.filter { clip ->
+            (clip.kind == ClipKind.Video || clip.kind == ClipKind.Image) &&
+                clip.keys.isEmpty() &&
+                (onlyMediaIds == null || clip.mediaId in onlyMediaIds)
+        }
+        val commands = targets.mapNotNull { clip ->
+            val size = sourceSize(view, clip.mediaId) ?: return@mapNotNull null
+            val scale = coverScale(frameW, frameH, size.first, size.second)
+            if (scale <= 1.005) return@mapNotNull null
+            Commands.setClipTransform(clip.id, scale, 0.0, 0.0, clip.rotation)
+        }
+        if (commands.isEmpty()) return null
+        return apply(Commands.batch(commands))
+    }
+
+    private suspend fun sourceSize(view: ProjectView, mediaId: String): Pair<Int, Int>? {
+        val media = view.media.firstOrNull { it.id == mediaId } ?: return null
+        sourceSizeCache[media.path]?.let { return it }
+        val probed = withContext(Dispatchers.IO) { probeMediaSize(media.path) }
+        val size = probed ?: if (media.width > 0 && media.height > 0) media.width to media.height else null
+        if (size != null) sourceSizeCache[media.path] = size
+        return size
+    }
+
+    private fun normalizeFrame(width: Int, height: Int): Pair<Int, Int> {
+        var w = width.coerceAtLeast(2)
+        var h = height.coerceAtLeast(2)
+        val longSide = maxOf(w, h)
+        if (longSide > 1920) {
+            val k = 1920.0 / longSide
+            w = (w * k).toInt().coerceAtLeast(2)
+            h = (h * k).toInt().coerceAtLeast(2)
+        }
+        w -= w % 2
+        h -= h % 2
+        return w to h
+    }
+
+    /** Multiplier over the contain-fitted size that makes a source cover the frame. */
+    private fun coverScale(frameW: Int, frameH: Int, srcW: Int, srcH: Int): Double {
+        if (frameW <= 0 || frameH <= 0 || srcW <= 0 || srcH <= 0) return 1.0
+        val fit = minOf(frameW.toDouble() / srcW, frameH.toDouble() / srcH)
+        val cover = maxOf(frameW.toDouble() / srcW, frameH.toDouble() / srcH)
+        return (cover / fit).coerceIn(1.0, 16.0)
+    }
+
+    private fun probeMediaSize(path: String): Pair<Int, Int>? {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(path)
+            val w = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+            val h = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+            val rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+            if (w <= 0 || h <= 0) {
+                null
+            } else if (rotation == 90 || rotation == 270) {
+                h to w
+            } else {
+                w to h
+            }
+        } catch (_: Exception) {
+            null
+        } finally {
+            try {
+                retriever.release()
+            } catch (_: Exception) {
+            }
+        }
     }
 
     fun setBackground(background: JSONObject) {
@@ -729,7 +832,9 @@ class EditorViewModel(
             }
             if (ids.isEmpty()) return@change view
             val start = if (audio) _ui.value.position else view?.pictureEnd ?: 0.0
-            apply(Commands.addClipsInSequence(ids, start))
+            val placed = apply(Commands.addClipsInSequence(ids, start))
+            val current = placed ?: view ?: return@change null
+            coverFor(current, current.width, current.height, onlyMediaIds = ids.toSet()) ?: current
         }
     }
 

@@ -622,6 +622,8 @@
   "phonePanels.enterText": "Enter text",
   "phonePanels.muteClip": "Mute this clip",
   "phonePanels.mutedTap": "Muted: tap for sound",
+  "phonePanels.originalRatio": "Original",
+  "phonePanels.originalUnavailable": "Can't read the source size",
   "phoneProjects.copyFailed": "The copy did not work.",
   "phoneProjects.copyName": "{0} copy",
   "phoneProjects.defaultName": "Project {0}",

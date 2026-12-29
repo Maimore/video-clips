@@ -439,13 +439,56 @@ enum class AspectChoice(val label: String, val width: Int, val height: Int) {
     Square("1:1", 1080, 1080),
     Feed("4:5", 1080, 1350),
     Classic("3:4", 1080, 1440),
+    Fill54("5:4", 1350, 1080),
+    Fill43("4:3", 1440, 1080),
     Cinema("21:9", 2520, 1080),
 }
 
+/** The first picture clip's probed size, for the "original" choice's shape and selection. */
+internal fun originalMediaFrame(view: ProjectView): Pair<Int, Int>? {
+    val clip = view.clips.firstOrNull { it.kind == ClipKind.Video || it.kind == ClipKind.Image } ?: return null
+    val media = view.media.firstOrNull { it.id == clip.mediaId } ?: return null
+    return if (media.width > 0 && media.height > 0) media.width to media.height else null
+}
+
 @Composable
-fun AspectPanel(view: ProjectView, onPick: (AspectChoice) -> Unit, onClose: () -> Unit) {
+fun AspectPanel(
+    view: ProjectView,
+    onPick: (AspectChoice) -> Unit,
+    onOriginal: () -> Unit,
+    onClose: () -> Unit,
+) {
     ToolPanel(stringResource(R.string.phonePanels_aspectRatio), onClose = onClose, onConfirm = onClose) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            val original = remember(view) { originalMediaFrame(view) }
+            val originalPicked = original != null && view.width * original.second == view.height * original.first
+            Column(
+                Modifier.clip(RoundedCornerShape(Radii.md)).clickable { onOriginal() }.padding(Spacing.xs),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                val tall = 44.dp
+                val ratio = original?.let { it.first.toFloat() / it.second } ?: 9f / 16f
+                val w = if (ratio >= 1) tall else tall * ratio
+                val h = if (ratio >= 1) tall / ratio else tall
+                Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier.size(w, h).clip(RoundedCornerShape(4.dp))
+                            .border(2.dp, if (originalPicked) ConcatColors.accentInk else ConcatColors.fgMuted, RoundedCornerShape(4.dp)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            "原",
+                            style = ConcatType.caption,
+                            color = if (originalPicked) ConcatColors.accentInk else ConcatColors.fgMuted,
+                        )
+                    }
+                }
+                Text(
+                    stringResource(R.string.phonePanels_originalRatio),
+                    style = ConcatType.caption,
+                    color = if (originalPicked) ConcatColors.accentInk else ConcatColors.fg,
+                )
+            }
             for (choice in AspectChoice.entries) {
                 val picked = view.width * choice.height == view.height * choice.width
                 Column(

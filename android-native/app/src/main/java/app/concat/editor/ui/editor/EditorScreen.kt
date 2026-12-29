@@ -451,7 +451,14 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
                                     catalogueAdjust = false
                                     catalogueShelf = Shelf.Transitions
                                 }, onClose = close)
-                                Panel.Aspect -> view?.let { v -> AspectPanel(v, { model.setAspect(it.width, it.height) }, close) }
+                                Panel.Aspect -> view?.let { v ->
+                                    AspectPanel(
+                                        v,
+                                        onPick = { model.setAspect(it.width, it.height) },
+                                        onOriginal = { model.setOriginalAspect() },
+                                        onClose = close,
+                                    )
+                                }
                                 Panel.Background -> BackgroundPanel(model::setBackground, close)
                                 Panel.Cover -> CoverPanel(
                                     ui.cover,
