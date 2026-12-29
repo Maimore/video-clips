@@ -589,6 +589,8 @@
   "phoneEditor.split": "分割",
   "phoneEditor.sticker": "貼圖",
   "phoneEditor.trim": "修剪",
+  "phoneEditor.trimHead": "掐頭",
+  "phoneEditor.trimTail": "去尾",
   "phoneEditor.unmute": "取消靜音",
   "phoneEditor.wouldNotOpen": "無法開啟專案。",
   "phoneEngine.noEngine": "此版本的 Concat 在建置時未包含引擎。",

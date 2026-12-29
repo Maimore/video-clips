@@ -461,6 +461,14 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 model.split()
                             },
+                            trimHead = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                model.trimToPlayhead(true)
+                            },
+                            trimTail = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                model.trimToPlayhead(false)
+                            },
                             catalogue = { shelf, adjust ->
                                 catalogueAdjust = adjust
                                 catalogueShelf = shelf
@@ -729,6 +737,8 @@ private class ToolActions(
     val view: ProjectView?,
     val selectMain: () -> Unit,
     val split: () -> Unit,
+    val trimHead: () -> Unit,
+    val trimTail: () -> Unit,
     val catalogue: (Shelf, Boolean) -> Unit,
     val model: EditorViewModel,
 )
@@ -797,6 +807,8 @@ private fun toolsFor(selected: Clip?, menu: Menu, mainTrackId: String?, panel: P
         add(back)
         if (selected.kind == ClipKind.Text) add(Tool(ConcatIcons.TextMark, stringResource(R.string.titleBar_edit), active = panel == Panel.TextEdit, onClick = open(Panel.TextEdit)))
         add(Tool(ConcatIcons.Split, stringResource(R.string.phoneEditor_split), onClick = a.split))
+        add(Tool(ConcatIcons.DeleteLeft, stringResource(R.string.phoneEditor_trimHead), onClick = a.trimHead))
+        add(Tool(ConcatIcons.DeleteRight, stringResource(R.string.phoneEditor_trimTail), onClick = a.trimTail))
         if (selected.kind != ClipKind.Text) add(Tool(ConcatIcons.SpeedConstant, stringResource(R.string.common_speed), active = panel == Panel.Speed, onClick = open(Panel.Speed)))
         if (sound) add(Tool(ConcatIcons.Volume, stringResource(R.string.phoneCommon_volume), active = panel == Panel.Volume, onClick = open(Panel.Volume)))
         if (sound) add(Tool(ConcatIcons.Curves, stringResource(R.string.motion_fade), active = panel == Panel.Fade, onClick = open(Panel.Fade)))

@@ -285,6 +285,24 @@ class EditorViewModel(
         change(t(R.string.phoneEditor_trim)) { apply(Commands.trimClip(clipId, edge, delta, ripple = false)) }
     }
 
+    /** Trim the selected clip to the playhead, keeping its left ([head]) or right side; ripple closes the gap. */
+    fun trimToPlayhead(head: Boolean) {
+        val clip = selectedClip() ?: return say(t(R.string.phoneEditor_selectClipFirst))
+        val at = _ui.value.position
+        val minLen = 1.0 / 60.0
+        if (at <= clip.start + minLen || at >= clip.end - minLen) {
+            return say(t(R.string.studio_parkPlayheadInsideClip))
+        }
+        val edge = if (head) "start" else "end"
+        val delta = if (head) at - clip.start else at - clip.end
+        val label = t(if (head) R.string.phoneEditor_trimHead else R.string.phoneEditor_trimTail)
+        change(label) {
+            val view = apply(Commands.trimClip(clip.id, edge, delta, ripple = true))
+            if (head) view?.clip(clip.id)?.start?.let { scrubTo(it) } // head ripple keeps start; show the cut frame
+            view
+        }
+    }
+
     /** A sound file (read aloud, recorded) into the bin and onto the timeline at [at]. */
     fun placeSound(file: String, at: Double, label: String) {
         change(label) {
