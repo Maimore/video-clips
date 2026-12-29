@@ -45,6 +45,17 @@ android {
         buildConfigField("boolean", "SMOKE", (findProperty("smoke") == "true").toString())
     }
 
+    // Fixed public debug key so CI and local builds share one signature and
+    // install over each other; a tagged release is re-signed with ANDROID_KEYSTORE.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = rootProject.file("keystore/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
