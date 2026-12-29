@@ -575,9 +575,18 @@ private fun EditorFrame(
             }
             else -> {
                 val desk = shape == EditorShape.Desk
-                val under = bar + (height * (if (desk) Dimens.DESK_PREVIEW_SHARE else Dimens.PREVIEW_SHARE)).toInt()
-                val foot = (height - toolbar).coerceAtLeast(under + controls)
-                val work = IntRect(0, under + controls, width, foot)
+                // Phones hug the lanes and the preview takes the rest; a panel
+                // keeps the taller work area its sliders need.
+                val compact = !desk && !panelOpen
+                val workTop = if (compact) {
+                    val bottom = (height - toolbar).coerceAtLeast(bar + controls)
+                    (bottom - Dimens.timelineCompact.roundToPx()).coerceAtLeast(bar + controls)
+                } else {
+                    bar + (height * (if (desk) Dimens.DESK_PREVIEW_SHARE else Dimens.PREVIEW_SHARE)).toInt() + controls
+                }
+                val foot = (height - toolbar).coerceAtLeast(workTop)
+                val under = workTop - controls
+                val work = IntRect(0, workTop, width, foot)
                 val side = if (desk && panelOpen) width - Dimens.sidePanel.roundToPx() else width
                 listOf(
                     IntRect(0, 0, width, bar),

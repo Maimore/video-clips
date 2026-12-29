@@ -286,7 +286,7 @@ fun PackagePanel(
             }
             items(offered, key = { it.id }) { pkg ->
                 PackageTileSmall(
-                    name = pkg.name,
+                    name = PackageZh.name(pkg.id, pkg.name),
                     tint = tileColour(pkg),
                     selected = pkg.id in applied,
                     enabled = clip != null || shelf == Shelf.Transitions,
@@ -320,7 +320,7 @@ private fun LinkStrength(
     Column(Modifier.padding(horizontal = Spacing.lg)) {
         ValueSlider(
             // The effect's name says what its strength is; another knob is named after it.
-            if (knob.key == pkg.intensity) pkg.name else "${pkg.name} ${knob.label.lowercase()}",
+            if (knob.key == pkg.intensity) PackageZh.name(pkg.id, pkg.name) else "${PackageZh.name(pkg.id, pkg.name)} ${PackageZh.paramLabel(knob.label)}",
             value,
             low..high,
             { if (knob.type == "int" || knob.step >= 1) "%.0f%s".format(it, knob.unit) else "%.2f%s".format(it, knob.unit) },
