@@ -12,7 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -25,27 +25,28 @@ import app.concat.editor.R
 import app.concat.editor.api.ClipKind
 
 /*
- * Concat's identity on the phone: the desktop's dark theme
- * (src/crates/concat/ui/theme/dark.slint) as Compose tokens. One accent,
- * lime, for every primary action, the selection and the playhead.
+ * Concat's identity on the phone: a light adaptation of the desktop's
+ * dark theme (src/crates/concat/ui/theme/dark.slint) as Compose tokens.
+ * Lime stays the fill for primary actions; [accentInk] is the darker
+ * green used for text, icons, selection and the playhead on light surfaces.
  */
 
-/** Surfaces, text, accent and status: dark.slint's values. */
+/** Surfaces, text, accent and status, tuned for a light theme. */
 object ConcatColors {
-    val page = Color(0xFF0E0E10)
-    val launchPanel = Color(0xFF161619)
-    val launchRaised = Color(0xFF1E1E22)
-    val launchField = Color(0xFF26262B)
-    val fieldActive = Color(0xFF313138)
-    val panel = Color(0xFF212123)
-    val raised = Color(0xFF2B2B2E)
-    val well = Color(0xFF19191B)
-    val line = Color(0x1AFFFFFF)
-    val lineStrong = Color(0x33FFFFFF)
+    val page = Color(0xFFF1F2F4)
+    val launchPanel = Color(0xFFFFFFFF)
+    val launchRaised = Color(0xFFFFFFFF)
+    val launchField = Color(0xFFECEEF1)
+    val fieldActive = Color(0xFFD3D7DE)
+    val panel = Color(0xFFFFFFFF)
+    val raised = Color(0xFFE6E8ED)
+    val well = Color(0xFFDDE1E7)
+    val line = Color(0x14000000)
+    val lineStrong = Color(0x26000000)
 
-    val fg = Color(0xFFF5F5F7)
-    val fgMuted = Color(0xFFA1A1A6)
-    val fgDim = Color(0xFF6E6E73)
+    val fg = Color(0xFF17191D)
+    val fgMuted = Color(0xFF5B6270)
+    val fgDim = Color(0xFF8B929E)
     val fgHot = Color(0xFFFFFFFF)
 
     val accent = Color(0xFFCBF53F)
@@ -53,13 +54,15 @@ object ConcatColors {
     val accentSoft = Color(0x33CBF53F)
     /** Ink on the accent: text and icons on a lime button. */
     val onAccent = Color(0xFF15220A)
+    /** A deeper lime-green for accent text, icons and lines on light surfaces. */
+    val accentInk = Color(0xFF5C7A00)
 
-    val green = Color(0xFF30D158)
-    val warn = Color(0xFFFFB340)
-    val danger = Color(0xFFFF453A)
-    val meterLow = Color(0xFF34C759)
-    val meterMid = Color(0xFFFFD60A)
-    val meterHigh = Color(0xFFFF453A)
+    val green = Color(0xFF1F9D4D)
+    val warn = Color(0xFFC77400)
+    val danger = Color(0xFFD70015)
+    val meterLow = Color(0xFF248A3D)
+    val meterMid = Color(0xFFB8860B)
+    val meterHigh = Color(0xFFD70015)
 }
 
 /** A clip kind's colour and the darker well its body sits in. */
@@ -194,22 +197,26 @@ private val shapes = Shapes(
 @Composable
 fun ConcatTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = darkColorScheme(
-            primary = ConcatColors.accent,
-            onPrimary = ConcatColors.onAccent,
+        colorScheme = lightColorScheme(
+            primary = ConcatColors.accentInk,
+            onPrimary = Color.White,
             primaryContainer = ConcatColors.accentSoft,
-            onPrimaryContainer = ConcatColors.accent,
-            secondary = ConcatColors.accent,
-            onSecondary = ConcatColors.onAccent,
+            onPrimaryContainer = ConcatColors.accentInk,
+            secondary = ConcatColors.accentInk,
+            onSecondary = Color.White,
             secondaryContainer = ConcatColors.raised,
             onSecondaryContainer = ConcatColors.fg,
-            tertiary = ConcatColors.accent,
+            tertiary = ConcatColors.accentInk,
+            onTertiary = Color.White,
+            tertiaryContainer = ConcatColors.accentSoft,
+            onTertiaryContainer = ConcatColors.accentInk,
             background = ConcatColors.page,
             onBackground = ConcatColors.fg,
             surface = ConcatColors.launchPanel,
             onSurface = ConcatColors.fg,
             surfaceVariant = ConcatColors.raised,
             onSurfaceVariant = ConcatColors.fgMuted,
+            surfaceTint = Color.Transparent,
             surfaceContainerLowest = ConcatColors.page,
             surfaceContainerLow = ConcatColors.launchPanel,
             surfaceContainer = ConcatColors.panel,
@@ -218,6 +225,7 @@ fun ConcatTheme(content: @Composable () -> Unit) {
             outline = ConcatColors.lineStrong,
             outlineVariant = ConcatColors.line,
             error = ConcatColors.danger,
+            onError = Color.White,
         ),
         typography = typography,
         shapes = shapes,

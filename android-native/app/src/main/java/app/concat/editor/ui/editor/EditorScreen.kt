@@ -4,6 +4,7 @@
 package app.concat.editor.ui.editor
 
 import android.app.Application
+import android.net.Uri
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Constraints
@@ -63,6 +64,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -127,11 +131,11 @@ private class Tool(val icon: ImageVector, val label: String, val enabled: Boolea
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: String? = null) {
+fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: String? = null, initialVideos: List<Uri>? = null) {
     val application = LocalContext.current.applicationContext as Application
     val model: EditorViewModel = viewModel(
         key = "$path#$session",
-        factory = viewModelFactory { initializer { EditorViewModel(application, path) } },
+        factory = viewModelFactory { initializer { EditorViewModel(application, path, initialVideos) } },
     )
     // The panels' own models, one each per open project: their jobs outlive the panel.
     val captions: CaptionsViewModel = viewModel(
@@ -264,7 +268,7 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
             // The preview, letterboxed on the page.
             preview = {
               BoxWithConstraints(
-                Modifier.fillMaxSize().padding(vertical = 6.dp),
+                Modifier.fillMaxSize().background(ConcatColors.launchPanel).padding(vertical = 8.dp),
                 contentAlignment = Alignment.Center,
               ) {
                 if (view != null) {
@@ -272,7 +276,11 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
                     val roomW = maxWidth - 24.dp
                     val roomH = maxHeight
                     val (w, h) = if (roomW / roomH > aspect) Pair(roomH * aspect, roomH) else Pair(roomW, roomW / aspect)
-                    Box(Modifier.size(w, h).background(Color.Black)) {
+                    // The black monitor with a border and shadow lifts the footage off the light stage.
+                    Box(
+                        Modifier.size(w, h).shadow(8.dp).background(Color.Black)
+                            .border(1.dp, ConcatColors.lineStrong),
+                    ) {
                         PreviewSurface(model, Modifier.fillMaxSize())
                         if (ui.previewSlower) SlowerPreviewNote(Modifier.align(Alignment.BottomCenter))
                         PreviewOverlay(
@@ -340,32 +348,35 @@ fun EditorScreen(path: String, session: Int, onClosed: () -> Unit, startTool: St
               )
             },
             timeline = {
-                    if (view != null) {
-                        Timeline(
-                            view = view,
-                            projectPath = path,
-                            media = application.concat.media,
-                            position = ui.position,
-                            selected = ui.selected,
-                            onScrub = model::scrubTo,
-                            onSelect = {
-                                model.select(it)
-                                if (it != null) menu = Menu.Root
-                            },
-                            onMove = model::move,
-                            onTrim = model::trim,
-                            onAddMedia = ::addMedia,
-                            onTransition = { next ->
-                                model.select(next)
-                                panel = Panel.Transitions
-                            },
-                            onMuteTrack = model::setTrackSoundMuted,
-                            onCover = {
-                                model.select(null)
-                                panel = Panel.Cover
-                            },
-                            cover = coverImage,
-                        )
+                    Box(Modifier.fillMaxSize().background(ConcatColors.page)) {
+                        if (view != null) {
+                            Timeline(
+                                view = view,
+                                projectPath = path,
+                                media = application.concat.media,
+                                position = ui.position,
+                                selected = ui.selected,
+                                onScrub = model::scrubTo,
+                                onSelect = {
+                                    model.select(it)
+                                    if (it != null) menu = Menu.Root
+                                },
+                                onMove = model::move,
+                                onTrim = model::trim,
+                                onAddMedia = ::addMedia,
+                                onTransition = { next ->
+                                    model.select(next)
+                                    panel = Panel.Transitions
+                                },
+                                onMuteTrack = model::setTrackSoundMuted,
+                                onCover = {
+                                    model.select(null)
+                                    panel = Panel.Cover
+                                },
+                                cover = coverImage,
+                            )
+                        }
+                        Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(1.dp).background(ConcatColors.line))
                     }
             },
             panel = {
@@ -594,7 +605,11 @@ private fun TopBar(
     onExport: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(Dimens.topBar).padding(horizontal = Spacing.xs),
+        Modifier.fillMaxWidth().height(Dimens.topBar).background(ConcatColors.launchPanel)
+            .drawBehind {
+                drawLine(ConcatColors.line, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+            }
+            .padding(horizontal = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconAction(ConcatIcons.Close, stringResource(R.string.phoneEditor_saveAndClose), onClose)
@@ -634,7 +649,11 @@ private fun Transport(
     onFullscreen: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(Dimens.transport).padding(horizontal = Spacing.md),
+        Modifier.fillMaxWidth().height(Dimens.transport).background(ConcatColors.launchPanel)
+            .drawBehind {
+                drawLine(ConcatColors.line, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
+            }
+            .padding(horizontal = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -652,7 +671,7 @@ private fun Transport(
                     if (keyframe) ConcatIcons.KeyframeFilled else ConcatIcons.Keyframe,
                     stringResource(R.string.phoneEditor_keyframe),
                     onKeyframe,
-                    tint = if (keyframe) ConcatColors.accent else ConcatColors.fg,
+                    tint = if (keyframe) ConcatColors.accentInk else ConcatColors.fg,
                     size = 18.dp,
                     box = 36.dp,
                 )
@@ -660,7 +679,7 @@ private fun Transport(
             IconAction(ConcatIcons.Undo, stringResource(R.string.studio_undo), onUndo, enabled = canUndo, size = 20.dp, box = 36.dp)
             IconAction(ConcatIcons.Redo, stringResource(R.string.studio_redo), onRedo, enabled = canRedo, size = 20.dp, box = 36.dp)
             IconAction(ConcatIcons.Maximize, stringResource(if (fullscreen) R.string.phoneEditor_leaveFullScreen else R.string.phoneEditor_fullScreen), onFullscreen, size = 18.dp, box = 36.dp,
-                tint = if (fullscreen) ConcatColors.accent else ConcatColors.fg)
+                tint = if (fullscreen) ConcatColors.accentInk else ConcatColors.fg)
         }
     }
 }
@@ -870,7 +889,7 @@ private fun SlowerPreviewNote(modifier: Modifier) {
             .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(6.dp))
             .padding(horizontal = 8.dp, vertical = 4.dp),
         style = ConcatType.caption,
-        color = ConcatColors.fgMuted,
+        color = Color.White,
     )
 }
 

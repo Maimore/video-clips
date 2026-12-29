@@ -239,9 +239,9 @@ private fun LevelMeter(level: Float) {
         // Amplitude is linear; a square root reads more like loudness.
         val shown = kotlin.math.sqrt(level.toDouble()).toFloat().coerceIn(0f, 1f)
         val colour = when {
-            shown > 0.92f -> Color(0xFFFF375F)
-            shown > 0.75f -> Color(0xFFFFD60A)
-            else -> Color(0xFF30D158)
+            shown > 0.92f -> ConcatColors.danger
+            shown > 0.75f -> ConcatColors.warn
+            else -> ConcatColors.meterLow
         }
         Box(Modifier.fillMaxWidth(shown).fillMaxHeight().background(colour))
     }

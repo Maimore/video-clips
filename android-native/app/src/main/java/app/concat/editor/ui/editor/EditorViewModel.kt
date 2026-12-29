@@ -72,7 +72,12 @@ data class EditorUi(
  * then `preview.refresh()`, and the reply is the new state, so the screen
  * never guesses. Engine calls run on the IO dispatcher, one edit at a time.
  */
-class EditorViewModel(application: Application, val path: String) : AndroidViewModel(application) {
+class EditorViewModel(
+    application: Application,
+    val path: String,
+    /** Videos picked on the home screen: imported onto the timeline right after open. */
+    private val initialVideos: List<Uri>? = null,
+) : AndroidViewModel(application) {
     private val app = application.concat
     private val api = app.api
     private val _ui = MutableStateFlow(EditorUi())
@@ -105,6 +110,7 @@ class EditorViewModel(application: Application, val path: String) : AndroidViewM
                 val made = withContext(Dispatchers.IO) { api.engine.preview(path).also { it.refresh() } }
                 preview = made
                 pending?.let { (surface, width, height) -> made.attachSurface(surface, width, height, MODE) }
+                if (!initialVideos.isNullOrEmpty()) import(initialVideos, audio = false)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {

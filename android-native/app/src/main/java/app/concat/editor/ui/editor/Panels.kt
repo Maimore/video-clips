@@ -188,7 +188,7 @@ fun TextPanel(
             value = content,
             onValueChange = { content = it },
             textStyle = ConcatType.title.copy(color = ConcatColors.fg),
-            cursorBrush = SolidColor(ConcatColors.accent),
+            cursorBrush = SolidColor(ConcatColors.accentInk),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             maxLines = 4,
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
@@ -213,7 +213,7 @@ fun TextPanel(
                 val picked = hex.equals(colour, ignoreCase = true)
                 Box(
                     Modifier.size(32.dp).clip(CircleShape)
-                        .border(if (picked) 2.dp else 1.dp, if (picked) ConcatColors.accent else ConcatColors.lineStrong, CircleShape)
+                        .border(if (picked) 2.dp else 1.dp, if (picked) ConcatColors.accentInk else ConcatColors.lineStrong, CircleShape)
                         .padding(if (picked) 4.dp else 0.dp)
                         .clip(CircleShape)
                         .background(colourOf(hex))
@@ -343,7 +343,7 @@ private fun PackageTileSmall(name: String, tint: Brush?, selected: Boolean, enab
         Box(
             Modifier.size(64.dp).clip(shape)
                 .then(if (tint != null) Modifier.background(tint) else Modifier.background(ConcatColors.raised))
-                .border(if (selected) 2.dp else 0.dp, if (selected) ConcatColors.accent else Color.Transparent, shape)
+                .border(if (selected) 2.dp else 0.dp, if (selected) ConcatColors.accentInk else Color.Transparent, shape)
                 .clickable(enabled = enabled, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
@@ -359,7 +359,7 @@ private fun PackageTileSmall(name: String, tint: Brush?, selected: Boolean, enab
         Text(
             name,
             style = ConcatType.caption,
-            color = if (selected) ConcatColors.accent else if (enabled) ConcatColors.fg else ConcatColors.fgDim,
+            color = if (selected) ConcatColors.accentInk else if (enabled) ConcatColors.fg else ConcatColors.fgDim,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
@@ -394,10 +394,10 @@ fun AspectPanel(view: ProjectView, onPick: (AspectChoice) -> Unit, onClose: () -
                     Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
                         Box(
                             Modifier.size(w, h).clip(RoundedCornerShape(4.dp))
-                                .border(2.dp, if (picked) ConcatColors.accent else ConcatColors.fgMuted, RoundedCornerShape(4.dp)),
+                                .border(2.dp, if (picked) ConcatColors.accentInk else ConcatColors.fgMuted, RoundedCornerShape(4.dp)),
                         )
                     }
-                    Text(choice.label, style = ConcatType.caption, color = if (picked) ConcatColors.accent else ConcatColors.fg)
+                    Text(choice.label, style = ConcatType.caption, color = if (picked) ConcatColors.accentInk else ConcatColors.fg)
                 }
             }
         }

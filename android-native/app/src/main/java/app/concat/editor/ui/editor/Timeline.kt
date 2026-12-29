@@ -467,7 +467,7 @@ fun Timeline(
             // Lanes, then their clips.
             for (row in layout.rows) {
                 drawRoundRect(
-                    if (row.main) ConcatColors.well else ConcatColors.launchPanel.copy(alpha = 0.6f),
+                    if (row.main) ConcatColors.well else ConcatColors.launchPanel,
                     Offset(0f, row.top),
                     Size(size.width, row.height),
                     CornerRadius(0f),
@@ -506,7 +506,11 @@ fun Timeline(
                         // A new lane is made where it drops.
                         val y = if (moving.row < 0) layout.top - gap / 2f else layout.bottom + gap / 2f
                         drawLine(
-                            ConcatColors.accent, Offset(0f, y), Offset(size.width, y), strokeWidth = 2.dp.toPx(),
+                            Color.White.copy(alpha = 0.85f), Offset(0f, y), Offset(size.width, y), strokeWidth = 4.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)),
+                        )
+                        drawLine(
+                            ConcatColors.accentInk, Offset(0f, y), Offset(size.width, y), strokeWidth = 2.dp.toPx(),
                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)),
                         )
                     }
@@ -516,18 +520,22 @@ fun Timeline(
                     drawSelection(measurer, clip.copy(start = moving.start, duration = moving.duration), left, right, row, 1f)
                 }
                 moving.snappedAt?.let { at ->
-                    drawLine(ConcatColors.accent, Offset(x(at), RULER.toPx()), Offset(x(at), size.height), strokeWidth = 1.dp.toPx())
+                    drawLine(Color.White.copy(alpha = 0.85f), Offset(x(at), RULER.toPx()), Offset(x(at), size.height), strokeWidth = 3.dp.toPx())
+                    drawLine(ConcatColors.accentInk, Offset(x(at), RULER.toPx()), Offset(x(at), size.height), strokeWidth = 1.dp.toPx())
                 }
             }
         }
 
         drawRuler(measurer, position, scale, centre)
 
-        // The playhead: a 2dp lime line with a knob that springs under a finger.
-        val head = ConcatColors.accent
+        // The playhead: a 2dp deep-green line with a white halo so it reads
+        // over both the light tracks and the colourful clips, and a knob.
+        val head = ConcatColors.accentInk
         val knobY = RULER.toPx() - 7.dp.toPx()
+        drawLine(Color.White.copy(alpha = 0.9f), Offset(centre, knobY), Offset(centre, size.height), strokeWidth = 4.dp.toPx())
         drawLine(head, Offset(centre, knobY), Offset(centre, size.height), strokeWidth = 2.dp.toPx())
         val radius = (5 + 2.5f * knob.value).dp.toPx()
+        drawCircle(Color.White, radius + 1.5.dp.toPx(), Offset(centre, knobY))
         drawCircle(head, radius, Offset(centre, knobY))
         drawCircle(ConcatColors.page, radius * 0.35f, Offset(centre, knobY))
     }
@@ -861,6 +869,14 @@ private fun DrawScope.drawSelection(measurer: TextMeasurer, clip: Clip, left: Fl
     val top = row.top - stroke / 2f
     val bottom = row.bottom + stroke / 2f
     val lime = ConcatColors.accent.copy(alpha = alpha)
+    // A white halo keeps the lime frame visible where it crosses the light track.
+    drawRoundRect(
+        Color.White.copy(alpha = 0.9f * alpha),
+        Offset(left, top),
+        Size(max(2f, right - left), bottom - top),
+        CornerRadius(2.dp.toPx()),
+        style = Stroke(width = stroke + 2.dp.toPx()),
+    )
     drawRoundRect(
         lime,
         Offset(left, top),
@@ -871,7 +887,7 @@ private fun DrawScope.drawSelection(measurer: TextMeasurer, clip: Clip, left: Fl
     val handle = HANDLE.toPx()
     val radius = CornerRadius(6.dp.toPx())
     val white = Color.White.copy(alpha = alpha)
-    val grip = ConcatColors.page.copy(alpha = alpha)
+    val grip = ConcatColors.fg.copy(alpha = alpha)
     val height = bottom - top + stroke
     val y = top - stroke / 2f
     // Left handle: rounded on the outside.
@@ -972,14 +988,16 @@ private fun DrawScope.drawMainExtras(
         val s = CUT_BUTTON.toPx()
         val has = transitions.any { it.start <= b.start + 1e-3 && it.end >= b.start - 1e-3 }
         drawRoundRect(
-            if (has) ConcatColors.accent else Color.White,
+            if (has) ConcatColors.accent else ConcatColors.raised,
             Offset(cx - s / 2, main.centre - s / 2),
             Size(s, s),
             CornerRadius(5.dp.toPx()),
         )
-        drawRoundRect(ConcatColors.page.copy(alpha = 0.5f), Offset(cx - s / 2, main.centre - s / 2), Size(s, s), CornerRadius(5.dp.toPx()), style = Stroke(1.dp.toPx()))
+        if (!has) {
+            drawRoundRect(ConcatColors.lineStrong, Offset(cx - s / 2, main.centre - s / 2), Size(s, s), CornerRadius(5.dp.toPx()), style = Stroke(1.dp.toPx()))
+        }
         val g = 14.dp.toPx()
-        glyph(glyphs.transition, Offset(cx - g / 2, main.centre - g / 2), g, ConcatColors.onAccent)
+        glyph(glyphs.transition, Offset(cx - g / 2, main.centre - g / 2), g, if (has) ConcatColors.onAccent else ConcatColors.fg)
     }
 
     // "+" after the last clip: more media.
@@ -987,9 +1005,9 @@ private fun DrawScope.drawMainExtras(
     val plusLeft = x(end) + 12.dp.toPx()
     if (plusLeft < size.width) {
         val s = PLUS.toPx()
-        drawRoundRect(Color.White, Offset(plusLeft, main.centre - s / 2), Size(s, s), CornerRadius(8.dp.toPx()))
+        drawRoundRect(ConcatColors.accent, Offset(plusLeft, main.centre - s / 2), Size(s, s), CornerRadius(8.dp.toPx()))
         val g = 22.dp.toPx()
-        glyph(glyphs.plus, Offset(plusLeft + (s - g) / 2, main.centre - g / 2), g, ConcatColors.page)
+        glyph(glyphs.plus, Offset(plusLeft + (s - g) / 2, main.centre - g / 2), g, ConcatColors.onAccent)
         if (clips.isEmpty()) {
             val hint = measurer.measure(words.addMedia, TextStyle(color = ConcatColors.fgMuted, fontSize = 13.sp, fontFamily = Inter))
             val hx = plusLeft + s + 10.dp.toPx()

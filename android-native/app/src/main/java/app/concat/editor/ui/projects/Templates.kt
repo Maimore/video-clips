@@ -152,7 +152,7 @@ fun TemplatesSheet(onDismiss: () -> Unit, onOpen: (String) -> Unit, model: Templ
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = ConcatColors.launchPanel) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Spacing.lg)) {
             Text(stringResource(R.string.mediaPane_templates), style = ConcatType.title, color = ConcatColors.fg)
-            if (ui.making != null) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = Spacing.sm), color = ConcatColors.accent)
+            if (ui.making != null) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = Spacing.sm), color = ConcatColors.accentInk)
             ui.message?.let {
                 Text(it, style = ConcatType.body, color = ConcatColors.fgMuted, modifier = Modifier.padding(vertical = Spacing.sm).clickable { model.dismissMessage() })
             }

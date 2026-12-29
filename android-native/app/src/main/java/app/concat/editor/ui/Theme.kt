@@ -17,7 +17,9 @@ object Palette {
     val background get() = ConcatColors.page
     val surface get() = ConcatColors.launchPanel
     val raised get() = ConcatColors.raised
-    val accent get() = ConcatColors.accent
+    // The older screens use accent for text, icons and selection outlines,
+    // which need the deeper green on a light surface.
+    val accent get() = ConcatColors.accentInk
     val text get() = ConcatColors.fg
     val muted get() = ConcatColors.fgMuted
 

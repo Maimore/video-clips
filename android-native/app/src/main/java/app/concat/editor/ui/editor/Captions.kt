@@ -363,7 +363,7 @@ private fun CaptionStyleCards(styles: List<CaptionStyleCard>, picked: String, on
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 val frame = Modifier.width(128.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp))
-                    .border(if (chosen) 2.dp else 1.dp, if (chosen) ConcatColors.accent else ConcatColors.line, RoundedCornerShape(10.dp))
+                    .border(if (chosen) 2.dp else 1.dp, if (chosen) ConcatColors.accentInk else ConcatColors.line, RoundedCornerShape(10.dp))
                 CaptionCardPicture(style, playing = chosen, modifier = frame)
                 Text(
                     style.nameKey?.let(CAPTION_STYLE_NAMES::get)?.let { stringResource(it) } ?: style.name,

@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -140,13 +141,13 @@ fun ChoiceChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: M
             .height(32.dp)
             .clip(shape)
             .background(if (selected) ConcatColors.accentSoft else ConcatColors.raised)
-            .border(1.dp, if (selected) ConcatColors.accent else Color.Transparent, shape)
+            .border(1.dp, if (selected) ConcatColors.accentInk else Color.Transparent, shape)
             .clickable(enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 14.dp)
             .alpha(if (enabled) 1f else 0.4f),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = ConcatType.label, color = if (selected) ConcatColors.accent else ConcatColors.fg, maxLines = 1)
+        Text(text, style = ConcatType.label, color = if (selected) ConcatColors.accentInk else ConcatColors.fg, maxLines = 1)
     }
 }
 
@@ -165,7 +166,7 @@ fun ValueSlider(
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = ConcatType.label, color = ConcatColors.fgMuted, modifier = Modifier.weight(1f))
-            Text(describe(value), style = ConcatType.timecode, color = ConcatColors.accent)
+            Text(describe(value), style = ConcatType.timecode, color = ConcatColors.accentInk)
         }
         Slider(
             value = value.coerceIn(range),
@@ -201,10 +202,12 @@ fun ToolPanel(
     padding: PaddingValues = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val panelShape = RoundedCornerShape(topStart = Radii.xl, topEnd = Radii.xl)
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(topStart = Radii.xl, topEnd = Radii.xl))
+            .shadow(12.dp, panelShape)
+            .clip(panelShape)
             .background(ConcatColors.launchPanel)
             // Taps on the panel stay on the panel, never reaching the timeline below.
             .clickable(remember { MutableInteractionSource() }, indication = null) {},
@@ -265,7 +268,7 @@ fun ToolButton(
             .clip(RoundedCornerShape(Radii.md))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = ripple(bounded = true, color = ConcatColors.accent),
+                indication = ripple(bounded = true, color = ConcatColors.accentInk),
                 enabled = enabled,
                 role = Role.Button,
                 onClick = onClick,
@@ -275,12 +278,12 @@ fun ToolButton(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        ConcatIcon(icon, tint = if (active) ConcatColors.accent else ConcatColors.fg, size = 24.dp)
+        ConcatIcon(icon, tint = if (active) ConcatColors.accentInk else ConcatColors.fg, size = 24.dp)
         Spacer(Modifier.height(6.dp))
         Text(
             label,
             style = ConcatType.caption,
-            color = if (active) ConcatColors.accent else ConcatColors.fgMuted,
+            color = if (active) ConcatColors.accentInk else ConcatColors.fgMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

@@ -8,14 +8,21 @@ import app.concat.editor.R
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import android.graphics.BitmapFactory
+import android.media.MediaMetadataRetriever
+import android.net.Uri
+import android.provider.OpenableColumns
 import android.text.format.DateUtils
 import android.text.format.Formatter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +45,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
@@ -100,6 +108,8 @@ data class ProjectsUi(
     val loading: Boolean = true,
     val message: String? = null,
     val fake: Boolean = false,
+    /** A picked video is being measured, copied and turned into a project. */
+    val importing: Boolean = false,
 )
 
 /** The aspect choices for a new project, as frame sizes. */
@@ -168,6 +178,70 @@ class ProjectsViewModel(application: Application) : AndroidViewModel(application
                 _ui.update { it.copy(message = error.message) }
             }
         }
+    }
+
+    /**
+     * The home's New project action: no blank project and no name dialog.
+     * The first picked video decides the frame, its file name names the
+     * project, and the editor imports every picked file on open.
+     */
+    fun importVideos(uris: List<Uri>, onOpen: (String, List<Uri>) -> Unit) {
+        if (uris.isEmpty()) return
+        viewModelScope.launch {
+            _ui.update { it.copy(importing = true, message = null) }
+            try {
+                val first = uris.first()
+                val aspect = withContext(Dispatchers.IO) { aspectOf(first) }
+                val name = withContext(Dispatchers.IO) { videoName(first) }
+                val path = app.api.createProject(app.projectsDir.absolutePath, uniqueName(name), aspect.width, aspect.height, 30)
+                _ui.update { it.copy(importing = false) }
+                onOpen(path, uris)
+            } catch (error: Exception) {
+                _ui.update { it.copy(importing = false, message = error.message) }
+            }
+        }
+    }
+
+    /** The frame the first video fits: its orientation picks one of the 1080p presets. */
+    private fun aspectOf(uri: Uri): Aspect {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(getApplication(), uri)
+            val width = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+            val height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+            val rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+            val (videoWidth, videoHeight) = if (rotation == 90 || rotation == 270) height to width else width to height
+            when {
+                videoWidth <= 0 || videoHeight <= 0 -> Aspect.Portrait
+                videoWidth > videoHeight * 1.1f -> Aspect.Landscape
+                videoHeight > videoWidth * 1.1f -> Aspect.Portrait
+                else -> Aspect.Square
+            }
+        } catch (_: Exception) {
+            Aspect.Portrait
+        } finally {
+            try {
+                retriever.release()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    /** The picked file's display name without its extension, sanitised for a folder. */
+    private fun videoName(uri: Uri): String {
+        var name = "Video"
+        try {
+            getApplication<Application>().contentResolver
+                .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0)?.let { name = it }
+                }
+        } catch (_: Exception) {
+        }
+        return name.substringBeforeLast('.')
+            .replace(Regex("[^A-Za-z0-9 _.-]"), "_")
+            .trim()
+            .ifBlank { "Video" }
     }
 
     /** A new name: open, `project.save` with the name, close. */
@@ -262,7 +336,7 @@ private fun tileColumns() = (LocalConfiguration.current.screenWidthDp / 200).coe
  */
 @Composable
 fun ProjectsScreen(
-    onOpen: (path: String, tool: String?) -> Unit,
+    onOpen: (path: String, tool: String?, videos: List<Uri>?) -> Unit,
     onSettings: () -> Unit = {},
     model: ProjectsViewModel = viewModel(),
 ) {
@@ -276,9 +350,17 @@ fun ProjectsScreen(
     LaunchedEffect(Unit) { model.reload() }
     val shown = ui.projects.filter { query.isBlank() || it.info.name.contains(query.trim(), ignoreCase = true) }
 
+    // New project: pick the phone's videos first; the project is made from them.
+    val pickVideos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(50)) { uris ->
+        if (uris.isNotEmpty()) {
+            model.importVideos(uris) { path, picked -> onOpen(path, null, picked) }
+        }
+    }
+
+    Box(Modifier.fillMaxSize().background(ConcatColors.page)) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(tileColumns()),
-        modifier = Modifier.fillMaxSize().background(ConcatColors.page).safeDrawingPadding(),
+        modifier = Modifier.fillMaxSize().safeDrawingPadding(),
         contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.md),
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -294,7 +376,11 @@ fun ProjectsScreen(
                 }
             }
         }
-        item(span = { GridItemSpan(maxLineSpan) }) { NewProjectCard { creating = "" } }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            NewProjectCard {
+                pickVideos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
+            }
+        }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 QuickAction(ConcatIcons.Rows, stringResource(R.string.mediaPane_autoCaptions), Modifier.weight(1f)) { creating = "captions" }
@@ -331,7 +417,7 @@ fun ProjectsScreen(
         items(shown, key = { it.info.path }) { card ->
             ProjectTile(
                 card,
-                onOpen = { onOpen(card.info.path, null) },
+                onOpen = { onOpen(card.info.path, null, null) },
                 onRename = { renaming = card.info },
                 onDuplicate = { model.duplicate(card.info) },
                 onSaveTemplate = { model.saveTemplate(card.info) },
@@ -340,12 +426,31 @@ fun ProjectsScreen(
         }
     }
 
+    if (ui.importing) {
+        Box(
+            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f))
+                .clickable(remember { MutableInteractionSource() }, indication = null) {},
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                Modifier.clip(RoundedCornerShape(Radii.lg)).background(ConcatColors.launchRaised)
+                    .padding(horizontal = Spacing.xxl, vertical = Spacing.xl),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                CircularProgressIndicator(color = ConcatColors.accentInk)
+                Spacer(Modifier.height(Spacing.md))
+                Text(stringResource(R.string.phoneCommon_loading), style = ConcatType.label, color = ConcatColors.fg)
+            }
+        }
+    }
+    }
+
     creating?.let { tool ->
         NewProjectDialog(
             onDismiss = { creating = null },
             onCreate = { name, aspect ->
                 creating = null
-                model.create(name, aspect) { path -> onOpen(path, tool.ifEmpty { null }) }
+                model.create(name, aspect) { path -> onOpen(path, tool.ifEmpty { null }, null) }
             },
         )
     }
@@ -374,7 +479,7 @@ fun ProjectsScreen(
         TemplatesSheet(onDismiss = { templates = false }, onOpen = { path ->
             templates = false
             model.reload()
-            onOpen(path, null)
+            onOpen(path, null, null)
         })
     }
     ui.message?.let { message ->
@@ -419,7 +524,7 @@ private fun QuickAction(icon: ImageVector, label: String, modifier: Modifier, no
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(32.dp).clip(CircleShape).background(ConcatColors.raised), contentAlignment = Alignment.Center) {
-                ConcatIcon(icon, tint = if (enabled) ConcatColors.accent else ConcatColors.fgDim, size = 18.dp)
+                ConcatIcon(icon, tint = if (enabled) ConcatColors.accentInk else ConcatColors.fgDim, size = 18.dp)
             }
             Spacer(Modifier.weight(1f))
             if (note != null) {
@@ -438,7 +543,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
         onValueChange = onChange,
         singleLine = true,
         textStyle = ConcatType.body.copy(color = ConcatColors.fg),
-        cursorBrush = SolidColor(ConcatColors.accent),
+        cursorBrush = SolidColor(ConcatColors.accentInk),
         decorationBox = { field ->
             Row(
                 Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(Radii.md)).background(ConcatColors.launchField).padding(horizontal = Spacing.md),
@@ -478,7 +583,7 @@ private fun ProjectTile(card: ProjectCard, onOpen: () -> Unit, onRename: () -> U
                 Box(
                     Modifier.fillMaxSize().background(ConcatColors.launchRaised),
                     contentAlignment = Alignment.Center,
-                ) { ConcatIcon(ConcatIcons.Film, tint = Color.White.copy(alpha = 0.5f), size = 28.dp) }
+                ) { ConcatIcon(ConcatIcons.Film, tint = ConcatColors.fgDim.copy(alpha = 0.6f), size = 28.dp) }
             }
             card.duration?.let {
                 Text(

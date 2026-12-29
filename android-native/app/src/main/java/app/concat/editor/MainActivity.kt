@@ -4,6 +4,7 @@
 package app.concat.editor
 
 import android.content.Context
+import android.net.Uri
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -13,6 +14,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
@@ -32,10 +34,10 @@ class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLanguage.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Light bar icons over the dark theme, whatever the phone's own setting.
+        // Dark bar icons over the light theme, whatever the phone's own setting.
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
         // For a run driven over adb: --es open <project folder> [--es tool captions|speech]
@@ -63,6 +65,8 @@ class MainActivity : ComponentActivity() {
             ConcatTheme {
                 var open by rememberSaveable { mutableStateOf(opening) }
                 var tool by rememberSaveable { mutableStateOf(openingTool) }
+                // Videos picked on the home screen, imported once the editor opens.
+                var initialVideos by remember { mutableStateOf<List<Uri>?>(null) }
                 // A new editor each time a project opens, even the same one again.
                 var session by rememberSaveable { mutableIntStateOf(0) }
                 var settings by rememberSaveable { mutableStateOf(false) }
@@ -71,9 +75,10 @@ class MainActivity : ComponentActivity() {
                     SettingsScreen(onBack = { settings = false })
                 } else if (path == null) {
                     ProjectsScreen(
-                        onOpen = { project, startTool ->
+                        onOpen = { project, startTool, videos ->
                             session += 1
                             tool = startTool
+                            initialVideos = videos
                             open = project
                         },
                         onSettings = { settings = true },
@@ -82,7 +87,8 @@ class MainActivity : ComponentActivity() {
                     EditorScreen(path, session, onClosed = {
                         open = null
                         tool = null
-                    }, startTool = tool)
+                        initialVideos = null
+                    }, startTool = tool, initialVideos = initialVideos)
                 }
             }
         }
